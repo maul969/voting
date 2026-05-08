@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voting Ketua OSIS – E-Voting SMK BPM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --navy:       #1e2d8f;
+      --navy-mid:   #2e3192;
+      --navy-light: #3d42b0;
+      --accent:     #4f6ef7;
+      --bg:         #f0f2ff;
+      --white:      #ffffff;
+      --text:       #111827;
+      --muted:      #6b7280;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+    }
+
+    .topnav {
+      height: 72px; background: var(--white);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 32px;
+      box-shadow: 0 2px 12px rgba(30,45,143,0.08);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .topnav-left { display: flex; align-items: center; gap: 10px; }
+    .topnav-left h1 { font-size: 22px; font-weight: 800; color: var(--navy-mid); letter-spacing: 1px; }
+    .topnav-left .divider { width: 1px; height: 24px; background: #dde0f0; }
+    .topnav-left p { font-size: 14px; color: var(--muted); font-weight: 500; }
+    .topnav-right { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy-mid), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 800; font-size: 16px;
+    }
+    .user-info .name { font-weight: 700; font-size: 14px; color: var(--navy-mid); text-align: right; }
+    .user-info .nipd { font-size: 12px; color: var(--muted); text-align: right; }
+
+    .content { max-width: 1100px; margin: 0 auto; padding: 44px 32px; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 14px; font-weight: 600; color: var(--muted);
+      text-decoration: none; margin-bottom: 28px; transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--navy-mid); }
+
+    .page-header { text-align: center; margin-bottom: 40px; }
+    .page-header .tag {
+      display: inline-block; background: #16a34a;
+      color: white; font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 30px; margin-bottom: 14px;
+    }
+    .page-header h2 { font-size: 32px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .page-header p  { font-size: 15px; color: var(--muted); }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .candidate-card {
+      background: var(--white); border-radius: 22px; padding: 28px;
+      box-shadow: 0 4px 20px rgba(30,45,143,0.07);
+      border: 2px solid transparent;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+    }
+    .candidate-card:hover {
+      border-color: #c5cbf5; transform: translateY(-4px);
+      box-shadow: 0 12px 36px rgba(30,45,143,0.13);
+    }
+
+    .nomor {
+      display: inline-flex; width: 36px; height: 36px;
+      background: #16a34a; color: white; border-radius: 10px;
+      align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; margin-bottom: 16px;
+    }
+
+    .photos { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; }
+    .photos .photo {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: #e8f8f0; border: 3px solid #bbf7d0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; overflow: hidden;
+    }
+    .photos .photo img { width: 100%; height: 100%; object-fit: cover; }
+
+    .candidate-card h3 {
+      text-align: center; font-size: 16px; font-weight: 800;
+      color: #166534; margin-bottom: 6px;
+    }
+
+    .roles { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+    .roles strong { color: #16a34a; }
+
+    .divider-line { border: none; border-top: 1px solid #eaeaf5; margin: 14px 0; }
+
+    .visi { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.6; margin-bottom: 20px; }
+    .visi strong { color: var(--text); font-weight: 700; }
+
+    .btn-pilih {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: white; border: none; border-radius: 14px;
+      font-family: inherit; font-size: 15px; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(22,163,74,0.3);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-pilih:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15,20,60,0.55);
+      z-index: 500; align-items: center; justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+    .overlay.show { display: flex; }
+
+    .modal {
+      background: var(--white); border-radius: 24px;
+      padding: 40px 36px; max-width: 400px; width: 92%;
+      text-align: center;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.25);
+      animation: popIn 0.28s cubic-bezier(.34,1.3,.64,1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.82) translateY(10px); opacity: 0; }
+      to   { transform: scale(1)    translateY(0);    opacity: 1; }
+    }
+
+    .modal .icon { font-size: 54px; margin-bottom: 14px; }
+    .modal h3 { font-size: 21px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .modal p  { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 26px; }
+
+    .candidate-highlight {
+      background: #e8f8f0; border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 24px;
+      font-weight: 700; color: #16a34a; font-size: 15px;
+    }
+
+    .modal-actions { display: flex; gap: 12px; }
+
+    .btn-cancel {
+      flex: 1; padding: 13px;
+      background: #f3f4f6; color: var(--muted);
+      border: none; border-radius: 12px;
+      font-family: inherit; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-cancel:hover { background: #e5e7eb; }
+
+    .btn-confirm {
+      flex: 1; padding: 13px;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: white; border: none; border-radius: 12px;
+      font-family: inherit; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s;
+      box-shadow: 0 4px 14px rgba(22,163,74,0.3);
+    }
+    .btn-confirm:hover { opacity: 0.9; }
+
+    .modal.success .icon { animation: bounceIn 0.5s ease 0.1s both; }
+    @keyframes bounceIn {
+      0%   { transform: scale(0.5); }
+      70%  { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    .btn-success {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--navy-mid), var(--accent));
+      color: white; border: none; border-radius: 12px;
+      font-family: inherit; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s;
+      box-shadow: 0 4px 16px rgba(46,49,146,0.35);
+    }
+    .btn-success:hover { opacity: 0.9; }
+
+    @media(max-width:700px){ .card-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-organisasi="OSIS">
+
+<div class="topnav">
+  <div class="topnav-left">
+    <h1>E-VOTING</h1>
+    <div class="divider"></div>
+    <p>SMK Bina Putra Mandiri</p>
+  </div>
+  <div class="topnav-right">
+    <div class="user-info">
+      <div class="name" id="user-name"></div>
+      <div class="nipd" id="user-nipd"></div>
+    </div>
+    <div class="avatar" id="user-avatar"></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <a href="dashboard.html" class="back-link">← Kembali ke Dashboard</a>
+
+  <div class="page-header">
+    <div class="tag">🗳️ Voting Resmi</div>
+    <h2>Pemilihan Ketua OSIS</h2>
+    <p>Pilih kandidat terbaik menurut hati nurani Anda — suara Anda bersifat rahasia.</p>
+  </div>
+
+  <div class="card-grid">
+
+    <div class="candidate-card" onclick="pilih(1, 'Kandidat 1', 'Felicya Agatha Susanto Lie')">
+      <div class="nomor">1</div>
+      <div class="photos">
+        <div class="photo">👨</div>
+        <div class="photo">👩</div>
+      </div>
+      <h3>Kandidat 1</h3>
+      <div class="roles">
+        <strong>Felicya Agatha Susanto Lie</strong> — Ketua OSIS
+      </div>
+      <hr class="divider-line">
+      <div class="visi">
+        <strong>Visi:</strong> Membangun karakter siswa yang unggul, kreatif, dan berdaya saing tinggi.
+      </div>
+      <button class="btn-pilih" onclick="pilih(1, 'Kandidat 1', 'Felicya Agatha Susanto Lie')">Pilih Kandidat 1</button>
+    </div>
+
+    <div class="candidate-card" onclick="pilih(3, 'Kandidat 2', 'Ratu Haerunisa')">
+      <div class="nomor">2</div>
+      <div class="photos">
+        <div class="photo">👨</div>
+        <div class="photo">👩</div>
+      </div>
+      <h3>Kandidat 2</h3>
+      <div class="roles">
+        <strong>Ratu Haerunisa</strong> — Ketua OSIS
+      </div>
+      <hr class="divider-line">
+      <div class="visi">
+        <strong>Visi:</strong> Menciptakan lingkungan sekolah yang harmonis, inovatif, dan inklusif.
+      </div>
+      <button class="btn-pilih" onclick="pilih(3, 'Kandidat 2', 'Ratu Haerunisa')">Pilih Kandidat 2</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="overlay" id="overlayKonfirmasi">
+  <div class="modal">
+    <div class="icon">🤔</div>
+    <h3>Konfirmasi Pilihan</h3>
+    <p>Anda akan memilih:</p>
+    <div class="candidate-highlight" id="namaKandidat">—</div>
+    <p>Yakin dengan pilihan Anda? Suara <strong>tidak dapat diubah</strong> setelah dikonfirmasi.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="tutupKonfirmasi()">Batal</button>
+      <button class="btn-confirm" onclick="konfirmasi()">Ya, Pilih!</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlaySuccess">
+  <div class="modal success">
+    <div class="icon">🎉</div>
+    <h3>Voting Berhasil!</h3>
+    <p>Terima kasih, <strong>Ronaldo</strong>! Suara Anda telah berhasil dicatat.</p>
+    <div class="candidate-highlight" id="namaKandidatSuccess">—</div>
+    <p style="margin-top:-8px; margin-bottom:22px;">Satu suara Anda berharga untuk masa depan organisasi.</p>
+    <button class="btn-success" onclick="selesai()">✓ Kembali ke Dashboard</button>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', initVoting);
+
+  document.getElementById('overlayKonfirmasi').addEventListener('click', function(e){
+    if (e.target === this) tutupKonfirmasi();
+  });
+</script>
+
+</body>
+</html>

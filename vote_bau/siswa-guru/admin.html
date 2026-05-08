@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin E-Voting</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #eef2ff;
+      --surface: #ffffff;
+      --surface-alt: #f8fbff;
+      --navy: #1e2d8f;
+      --navy-mid: #2e3192;
+      --accent: #4f6ef7;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --shadow: 0 20px 60px rgba(30,45,143,0.12);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, var(--navy), #3d52d5);
+      color: white;
+      height: 100vh;
+      position: fixed;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .logo-area {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .logo-area .title {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 14px 16px;
+      margin: 6px 0;
+      border-radius: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #eef2ff;
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .sidebar a:hover { background: rgba(255,255,255,0.12); }
+
+    .sidebar a.active {
+      background: #ffffff;
+      color: var(--navy);
+    }
+
+    .main {
+      margin-left: 280px;
+      padding: 32px 36px;
+    }
+
+    h2 {
+      color: var(--navy);
+      margin: 0 0 24px;
+      text-transform: capitalize;
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 22px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: linear-gradient(135deg, var(--accent), var(--navy));
+      color: white;
+      padding: 28px 24px;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1;
+    }
+
+    .card p {
+      margin: 10px 0 0;
+      font-size: 15px;
+      opacity: 0.9;
+    }
+
+    .box {
+      background: var(--surface);
+      padding: 26px;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+    }
+
+    th, td {
+      padding: 16px 14px;
+    }
+
+    th {
+      background: linear-gradient(135deg, var(--navy-mid), var(--accent));
+      color: white;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      border-bottom: 1px solid #e5e7eb;
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) { background: var(--surface-alt); }
+    tbody tr:hover { background: #eef3ff; }
+    td:first-child { text-align: center; color: var(--muted); width: 48px; }
+
+    .form {
+      margin-top: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    input, select {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: var(--surface-alt);
+      min-width: 180px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    button {
+      padding: 12px 18px;
+      background: var(--navy);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button.btn-secondary { background: #9ca3af; }
+    button.btn-secondary:hover { background: #6b7280; }
+
+    td button {
+      font-size: 13px;
+      padding: 10px 12px;
+      margin: 2px 2px 0 0;
+      border-radius: 12px;
+    }
+
+    td button.btn-edit { background: #4f6ef7; }
+    td button.btn-edit:hover { background: #3d52d5; }
+    td button.btn-hapus { background: #ef4444; }
+    td button.btn-hapus:hover { background: #dc2626; }
+    td button.btn-toggle-aktif { background: #10b981; }
+    td button.btn-toggle-aktif:hover { background: #059669; }
+    td button.btn-toggle-nonaktif { background: #f59e0b; }
+    td button.btn-toggle-nonaktif:hover { background: #d97706; }
+
+    .hidden { display: none !important; }
+
+    .page { display: block; }
+    .page.hidden { display: none; }
+
+    .badge-aktif { color: #10b981; font-weight: 700; }
+    .badge-nonaktif { color: #ef4444; font-weight: 700; }
+
+    .top-btn { margin-bottom: 15px; }
+
+    @media (max-width: 940px) {
+      .sidebar { position: relative; width: 100%; height: auto; }
+      .main { margin-left: 0; padding: 24px; }
+      .cards { grid-template-columns: 1fr; }
+      .form { flex-direction: column; align-items: stretch; }
+      input, select, button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo-area">
+    <p class="title">🗳️ Admin Voting</p>
+  </div>
+  <a onclick="showPage('dashboard', this)" class="active">Dashboard</a>
+  <a onclick="showPage('siswa', this)">Siswa</a>
+  <a onclick="showPage('guru', this)">Guru</a>
+  <a onclick="showPage('kandidat', this)">Kandidat</a>
+  <a onclick="showPage('periode', this)">Periode</a>
+  <a onclick="doLogout()">Logout</a>
+</div>
+
+<div class="main">
+  <h2 id="titlePage">Dashboard</h2>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="page">
+    <div class="cards">
+      <div class="card"><h3 id="totalSiswa">-</h3><p>Siswa</p></div>
+      <div class="card"><h3 id="totalGuru">-</h3><p>Guru</p></div>
+      <div class="card"><h3 id="totalKandidat">-</h3><p>Kandidat</p></div>
+      <div class="card"><h3 id="periodeAktif" style="font-size:18px">-</h3><p>Periode Aktif</p></div>
+    </div>
+
+    <div class="box">
+      <h3 style="margin-top:0;color:#8B0000;">Progres Voting Kandidat</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Pasangan</th>
+            <th>Organisasi</th>
+            <th>Jumlah Suara</th>
+            <th>Persentase</th>
+          </tr>
+        </thead>
+        <tbody id="tblProgres"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SISWA -->
+  <div id="siswa" class="page hidden">
+    <div class="box top-btn">
+      <button onclick="showFormSiswa()">+ Tambah Siswa</button>
+
+      <div id="formSiswa" class="form hidden" style="margin-top:15px;">
+        <input id="f_nipd" placeholder="NIPD">
+        <input id="f_nama" placeholder="Nama Siswa">
+        <select id="f_jk">
+          <option value="L">L</option>
+          <option value="P">P</option>
+        </select>
+        <select id="f_status">
+          <option value="Y">Aktif</option>
+          <option value="N">Nonaktif</option>
+        </select>
+        <button onclick="saveSiswa()">Simpan</button>
+        <button class="btn-secondary" onclick="resetFormSiswa()">Batal</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>NIPD</th>
+            <th>Nama</th>
+            <th>Jenis Kelamin</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tblSiswa"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GURU -->
+  <div id="guru" class="page hidden">
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>NIP</th>
+            <th>Nama</th>
+            <th>Jenis Kelamin</th>
+          </tr>
+        </thead>
+        <tbody id="tblGuru"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- KANDIDAT -->
+  <div id="kandidat" class="page hidden">
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Pasangan</th>
+            <th>Visi</th>
+            <th>Organisasi</th>
+          </tr>
+        </thead>
+        <tbody id="tblKandidat"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PERIODE -->
+  <div id="periode" class="page hidden">
+    <div class="box">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Tahun</th>
+            <th>Tipe Voting</th>
+            <th>Mulai</th>
+            <th>Selesai</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tblPeriode"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="api.js"></script>
+
+<script>
+const user = Session.get();
+
+if (!user || (user.role && user.role.toLowerCase() !== 'admin')) {
+  window.location.href = 'login.html';
+}
+
+let editSiswaId = null;
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+
+  document.getElementById('titlePage').innerText =
+    id.charAt(0).toUpperCase() + id.slice(1);
+
+  document.querySelectorAll('.sidebar a')
+    .forEach(a => a.classList.remove('active'));
+
+  if (el) el.classList.add('active');
+
+  if (id === 'dashboard') loadDashboard();
+  if (id === 'siswa') loadSiswa();
+  if (id === 'guru') loadGuru();
+  if (id === 'kandidat') loadKandidat();
+  if (id === 'periode') loadPeriode();
+}
+
+
+async function loadDashboard() {
+  try {
+    const [
+      siswaRes,
+      guruRes,
+      kandidatRes,
+      periodeRes,
+      progresRes
+    ] = await Promise.all([
+      apiGet('siswa'),
+      apiGet('guru'),
+      apiGet('kandidat'),
+      apiGet('periode'),
+      apiGet('progres_voting'),
+    ]);
+
+    document.getElementById('totalSiswa').innerText =
+      (siswaRes.data || []).length;
+
+    document.getElementById('totalGuru').innerText =
+      (guruRes.data || []).length;
+
+    document.getElementById('totalKandidat').innerText =
+      (kandidatRes.data || []).length;
+
+    const aktif = (periodeRes.data || [])
+      .find(p => p.is_active === 'Y');
+
+    document.getElementById('periodeAktif').innerText =
+      aktif
+        ? (aktif.tahun || aktif.nama_periode || '-')
+        : '-';
+
+    renderProgres(progresRes.data || []);
+
+  } catch (err) {
+    console.error('Dashboard error:', err);
+  }
+}
+
+function renderProgres(data) {
+  const el = document.getElementById('tblProgres');
+
+  if (!data || data.length === 0) {
+    el.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align:center;color:#999;">
+          Belum ada data voting
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  el.innerHTML = data.map((p, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${p.nama_pasangan || p.ketua || '-'}</td>
+      <td>${p.organisasi || p.jenis || '-'}</td>
+      <td>${p.jumlah_suara ?? p.total_vote ?? 0}</td>
+      <td>${p.persentase ?? p.persen ?? 0}%</td>
+    </tr>
+  `).join('');
+}
+
+
+async function loadSiswa() {
+  try {
+    const res = await apiGet('siswa');
+    const data = res.data || [];
+
+    document.getElementById('tblSiswa').innerHTML =
+      data.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${s.nipd || '-'}</td>
+          <td>${s.nama_siswa || s.nama || '-'}</td>
+          <td>${s.jenis_kelamin || '-'}</td>
+          <td>
+            ${s.is_active === 'Y'
+              ? "<span class='badge-aktif'>Aktif</span>"
+              : "<span class='badge-nonaktif'>Nonaktif</span>"}
+          </td>
+          <td>
+            <button
+              class="btn-edit"
+              onclick="editSiswa(
+                '${s.id_siswa}',
+                '${s.nipd}',
+                '${s.nama_siswa || s.nama}',
+                '${s.jenis_kelamin}',
+                '${s.is_active ?? 'Y'}'
+              )">
+              Edit
+            </button>
+
+            <button
+              class="btn-hapus"
+              onclick="hapusSiswa('${s.id_siswa}')">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+  } catch (err) {
+    console.error('Load siswa error:', err);
+  }
+}
+
+function showFormSiswa() {
+  document.getElementById('formSiswa')
+    .classList.toggle('hidden');
+}
+
+function resetFormSiswa() {
+  editSiswaId = null;
+
+  document.getElementById('f_nipd').value = '';
+  document.getElementById('f_nama').value = '';
+  document.getElementById('f_jk').value = 'L';
+  document.getElementById('f_status').value = 'Y';
+
+  document.getElementById('formSiswa')
+    .classList.add('hidden');
+}
+
+function editSiswa(id, nipd, nama, jk, status) {
+  editSiswaId = id;
+
+  document.getElementById('f_nipd').value = nipd;
+  document.getElementById('f_nama').value = nama;
+  document.getElementById('f_jk').value = jk || 'L';
+  document.getElementById('f_status').value = status || 'Y';
+
+  document.getElementById('formSiswa')
+    .classList.remove('hidden');
+
+  document.getElementById('formSiswa')
+    .scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+}
+
+async function saveSiswa() {
+  const nipd = document.getElementById('f_nipd').value.trim();
+  const nama = document.getElementById('f_nama').value.trim();
+  const jk = document.getElementById('f_jk').value;
+  const is_active = document.getElementById('f_status').value;
+
+  if (!nipd || !nama) {
+    Swal.fire(
+      'Perhatian',
+      'NIPD dan Nama harus diisi!',
+      'warning'
+    );
+    return;
+  }
+
+  const action = editSiswaId
+    ? 'update_siswa'
+    : 'tambah_siswa';
+
+  const body = editSiswaId
+    ? { id: editSiswaId, nipd, nama, jk, is_active }
+    : { nipd, nama, jk, is_active };
+
+  try {
+    const res = await apiPost(action, body);
+
+    Swal.fire({
+      title: 'Berhasil!',
+      text: res.message || 'Data berhasil disimpan',
+      icon: 'success',
+      confirmButtonColor: '#8B0000',
+    });
+
+    resetFormSiswa();
+    loadSiswa();
+
+  } catch (err) {
+    Swal.fire(
+      'Error',
+      'Gagal menyimpan data: ' + err.message,
+      'error'
+    );
+  }
+}
+
+
+async function loadGuru() {
+  try {
+    const res = await apiGet('guru');
+    const data = res.data || [];
+
+    document.getElementById('tblGuru').innerHTML =
+      data.map((g, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${g.id_guru || '-'}</td>
+          <td>${g.nama || '-'}</td>
+          <td>${g.jenis_kelamin || '-'}</td>
+        </tr>
+      `).join('');
+
+  } catch (err) {
+    console.error('Load guru error:', err);
+  }
+}
+
+
+async function loadKandidat() {
+  try {
+    const res = await apiGet('kandidat');
+    const data = res.data || [];
+
+    document.getElementById('tblKandidat').innerHTML =
+      data.map((k, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${k.nama_pasangan || '-'}</td>
+          <td>${k.visi || '-'}</td>
+          <td>${k.organisasi || '-'}</td>
+        </tr>
+      `).join('');
+
+  } catch (err) {
+    console.error('Load kandidat error:', err);
+  }
+}
+
+
+async function loadPeriode() {
+  try {
+    const res = await apiGet('periode');
+    const data = res.data || [];
+
+    document.getElementById('tblPeriode').innerHTML =
+      data.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${p.tahun || '-'}</td>
+          <td>${p.tipe_voting || '-'}</td>
+          <td>${p.tanggal_mulai || '-'}</td>
+          <td>${p.tanggal_selesai || '-'}</td>
+          <td>
+            ${p.is_active === 'Y'
+              ? "<span class='badge-aktif'>Aktif</span>"
+              : "<span class='badge-nonaktif'>Nonaktif</span>"}
+          </td>
+          <td>
+            <button onclick="setAktif('${p.id_periode}')">
+              Aktifkan
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+  } catch (err) {
+    console.error('Load periode error:', err);
+  }
+}
+
+async function setAktif(id) {
+  try {
+
+    const res = await apiPost('set_periode', {
+      id: id
+    });
+
+    Swal.fire(
+      'Berhasil',
+      res.message || 'Periode berhasil diaktifkan',
+      'success'
+    );
+
+    loadPeriode();
+    loadDashboard();
+
+  } catch (err) {
+
+    Swal.fire(
+      'Error',
+      err.message,
+      'error'
+    );
+  }
+}
+
+
+function doLogout() {
+  Swal.fire({
+    title: 'Logout?',
+    text: 'Anda akan keluar dari sistem.',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#8B0000',
+    cancelButtonText: 'Batal',
+    confirmButtonText: 'Ya, logout',
+  }).then((result) => {
+    if (result.isConfirmed) {
+      Session.clear();
+      window.location.href = 'login.html';
+    }
+  });
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
